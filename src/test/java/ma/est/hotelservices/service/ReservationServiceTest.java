@@ -15,7 +15,6 @@ import ma.est.hotelservices.modele.Demande;
 import ma.est.hotelservices.modele.Reservation;
 import ma.est.hotelservices.modele.StatutReservation;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -146,7 +145,9 @@ class ReservationServiceTest {
 
         assertAll("annulation par la réception",
                 () -> assertTrue(resultat),
-                () -> assertEquals(StatutReservation.ANNULEE, reservation.getStatut()));
+                () -> assertEquals(StatutReservation.ANNULEE, reservation.getStatut()),
+                () -> assertEquals("C01",
+                        notifications.getNotifications().get(1).getDestinataire()));
     }
 
     @Test
@@ -185,8 +186,6 @@ class ReservationServiceTest {
     }
 
     @Test
-    @Disabled("Défaut connu (Sonar, ligne 79) : trouver() utilise == au lieu de equals(). "
-            + "À réactiver si le code de production est corrigé.")
     @DisplayName("Consultation avec l'identifiant littéral \"R01\"")
     void consultationAvecIdentifiantLitteralDevraitFonctionner() {
         service.reserver(chambre, demande, "C01");

@@ -15,12 +15,14 @@ public class ReservationService {
     private final NotificationService notificationService;
     private int prochainNumero = 1;
 
+    /** Crée le service avec ses dépendances. */
     public ReservationService(DisponibiliteService disponibiliteService,
                               NotificationService notificationService) {
         this.disponibiliteService = disponibiliteService;
         this.notificationService = notificationService;
     }
 
+    /** Réserve la chambre, ou retourne null si elle est indisponible. */
     public Reservation reserver(Chambre chambre, Demande demande, String idClient) {
         if (idClient == null || idClient.isBlank()) {
             throw new IllegalArgumentException("Le client générique est obligatoire.");
@@ -38,24 +40,20 @@ public class ReservationService {
         return reservation;
     }
 
+    /** Retourne la réservation si l'acteur y est autorisé, sinon null. */
     public Reservation consulter(String idReservation, String idActeur,
                                  boolean reception) {
         Reservation reservation = trouver(idReservation);
-        if (reservation == null) {
-            return null;
-        }
-        if (!reception && !reservation.appartientA(idActeur)) {
+        if (reservation == null || !estAutorise(reservation, idActeur, reception)) {
             return null;
         }
         return reservation;
     }
 
+    /** Annule la réservation si l'acteur y est autorisé. */
     public boolean annuler(String idReservation, String idActeur, boolean reception) {
         Reservation reservation = trouver(idReservation);
-        if (reservation == null) {
-            return false;
-        }
-        if (!reception && !reservation.appartientA(idActeur)) {
+        if (reservation == null || !estAutorise(reservation, idActeur, reception)) {
             return false;
         }
         if (reservation.getStatut() == StatutReservation.ANNULEE) {
@@ -63,12 +61,19 @@ public class ReservationService {
         }
 
         reservation.annuler();
-        notificationService.simuler(idActeur, "Réservation annulée : " + idReservation);
+        notificationService.simuler(reservation.getIdClient(),
+                "Réservation annulée : " + idReservation);
         return true;
     }
 
+    /** Retourne les réservations en lecture seule. */
     public List<Reservation> getReservations() {
         return Collections.unmodifiableList(reservations);
+    }
+
+    private boolean estAutorise(Reservation reservation, String idActeur,
+                                boolean reception) {
+        return reception || reservation.appartientA(idActeur);
     }
 
     private Reservation trouver(String idReservation) {
@@ -76,7 +81,7 @@ public class ReservationService {
             return null;
         }
         for (Reservation reservation : reservations) {
-            if (reservation.getId() == idReservation) {
+            if (reservation.getId().equals(idReservation)) {
                 return reservation;
             }
         }
