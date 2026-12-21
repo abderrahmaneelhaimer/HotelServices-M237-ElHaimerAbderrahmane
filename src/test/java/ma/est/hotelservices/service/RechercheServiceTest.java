@@ -77,6 +77,15 @@ class RechercheServiceTest {
     }
 
     @Test
+    @DisplayName("Demande null : liste vide")
+    void demandeNulleDoitDonnerUneListeVide() {
+        List<Chambre> resultat = service.rechercher(chambres, null,
+                reservations, disponibiliteService);
+
+        assertTrue(resultat.isEmpty());
+    }
+
+    @Test
     @DisplayName("disponibiliteService null : liste vide")
     void disponibiliteServiceNulDoitDonnerUneListeVide() {
         List<Chambre> resultat = service.rechercher(chambres, demande(8, 12, 2),

@@ -8,19 +8,10 @@ import ma.est.hotelservices.modele.Reservation;
 /** Vérifie si une chambre peut accepter une demande. */
 public class DisponibiliteService {
 
+    /** Indique si la chambre peut accepter la demande. */
     public boolean disponible(Chambre chambre, Demande demande,
                               List<Reservation> reservations) {
-        if (chambre == null) {
-            return false;
-        }
-        if (demande == null) {
-            return false;
-        }
-        if (!demande.datesValides()) {
-            return false;
-        }
-        if (demande.getNombrePersonnes() <= 0
-                || demande.getNombrePersonnes() > chambre.getCapacite()) {
+        if (!demandeRecevable(chambre, demande)) {
             return false;
         }
         if (reservations != null) {
@@ -31,5 +22,11 @@ public class DisponibiliteService {
             }
         }
         return true;
+    }
+
+    private boolean demandeRecevable(Chambre chambre, Demande demande) {
+        return chambre != null && demande != null && demande.datesValides()
+                && demande.getNombrePersonnes() > 0
+                && demande.getNombrePersonnes() <= chambre.getCapacite();
     }
 }
